@@ -202,7 +202,6 @@ tests/
 
 ## Commit conventions
 
-This project uses conventional commits — the prefix directly determines the next
-released version, so it is load-bearing rather than cosmetic. See
-[CLAUDE.md](../CLAUDE.md) for the table and [RELEASING.md](RELEASING.md) for how
-the mapping works.
+Give each PR a conventional title. It becomes the squash commit subject on
+`main` and supplies the release note. See the [PR title convention](RELEASING.md#pr-title-convention)
+for accepted types, examples, and version bumps.

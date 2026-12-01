@@ -1,0 +1,39 @@
+name: Check PR title
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        shell: python
+        run: |
+          import os
+          import re
+          import sys
+
+          match = re.fullmatch(
+              r"(feat|fix|docs|perf|refactor|test|ci|chore|style)"
+              r"(?:\(([^()\r\n]+)\))?!?: ([^\r\n]+)",
+              os.environ["PR_TITLE"],
+          )
+          if not match:
+              sys.exit("Use a conventional PR title, e.g. 'fix(cli): handle empty input'. See docs/RELEASING.md.")
+
+          kind, scope, summary = match.groups()
+          if not summary.strip() or (scope is not None and not scope.strip()):
+              sys.exit("Provide a nonblank summary and omit any empty scope.")
+          if kind == "chore" and scope == "release":
+              sys.exit("The chore(release) scope is reserved for release automation.")
