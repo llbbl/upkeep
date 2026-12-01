@@ -7,6 +7,39 @@ builds all five platform binaries, pushes a tag, and publishes a GitHub Release.
 
 You do not normally run any release command by hand.
 
+## PR title convention
+
+Write the title as `type: summary` or `type(scope): summary`. Use one of
+`feat`, `fix`, `docs`, `perf`, `refactor`, `test`, `ci`, `chore`, or
+`style`. A scope names the affected component and must contain text if
+present. Follow the colon with a space and a nonblank summary suitable for
+the release notes. The `PR title` check applies to Dependabot PRs too.
+
+| PR title | Effect when released on its own |
+|---|---|
+| `fix(cli): handle empty input` | Patch, listed under Bug Fixes |
+| `feat(cli): add summary` | Minor, listed under Features |
+| `fix(cli)!: require a target` | Minor with a breaking-change warning |
+| `chore(deps): bump oven/bun to 1.4.4` | Patch, listed under Miscellaneous |
+
+Place `!` immediately before the colon to mark a deliberate breaking change.
+Reserve `chore(release)` for the version-bump bot. A push whose **head**
+message starts with `chore(release):` skips the release jobs.
+
+### Squash merge settings
+
+Under **Settings → General → Pull Requests**, enable **Allow squash merging**,
+select **Pull request title** as the default commit message, and disable
+**Allow merge commits** and **Allow rebase merging**. Use squash even for a
+one-commit PR. At merge time, keep the reviewed title as the subject and the
+body blank. GitHub may append a PR number to the subject, which preserves the
+release type.
+
+Squashing keeps intermediate branch commits out of the release history. A
+blank body also keeps a branch commit's breaking footer from turning a
+`fix:` into a minor release. The title check validates PR metadata. The
+release reads the actual merge message, including any edits in the merge dialog.
+
 ## How the version is chosen
 
 The workflow reads every commit since the last tag and applies conventional-commit
@@ -24,11 +57,10 @@ as described below. Both tags must be valid and have equal major versions before
 the version job updates files; the release job repeats that check before creating
 or pushing a tag.
 
-This is why the commit conventions in [`CLAUDE.md`](../CLAUDE.md) matter — the
-prefix you write directly decides the version number.
-
-Commits whose message starts with `chore(release):` are skipped, so the workflow's
-own bump commit does not retrigger it.
+If several PRs land before the next successful tag, the strongest bump in the
+whole range wins. For example, a `fix:` and a `feat:` together produce one
+minor release. git-cliff groups each included squash commit under its type and
+omits the bot's version-bump commit.
 
 ## What the workflow does
 
